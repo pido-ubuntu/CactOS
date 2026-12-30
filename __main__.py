@@ -6,7 +6,7 @@ OLD='beaed6018e8b5a2706002d604002538972b4e4f596cab8dd31a858c7edca01fe'
 def prepare():
     os.environ['PATH']+=':/usr/sbin:/sbin'
     boot=resource('out/boot.img');system=resource('out/cactos-0.9.13-system.img')
-    need(sha(boot)=='48e6bfe4ea0e69be47146dafaf46b22fd04b0699eee59398b9b0da3365342828' and sha(system)=='aa3ef907037ea2c8be2093d350f66b04da515595b6655a8d43f832f17b66178b','Повреждены образы')
+    need(sha(boot)=='f1fa3a89af0c1f7f07f151564654baf5efba9ad5650fcfc6898540e434cc0da4' and sha(system)=='37eb8477a76ae9e7005318f784870f8a11481e7998f41ab1f663764bbdcc5982','Повреждены образы')
     dest=Path.cwd()/'cactos-fb0913'
     need(not dest.exists(),'Папка cactos-fb0913 уже есть. Сохрани её перед новой сборкой.')
     with tempfile.TemporaryDirectory(dir='.') as tmp:

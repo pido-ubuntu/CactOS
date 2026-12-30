@@ -61,6 +61,9 @@ static void storage_cmd(const char *cmd){
         if(disk_node("userdata",path,1))goto done;
         unsigned char sb[1024];int fd=open(path,O_RDONLY|O_NOFOLLOW);
         if(fd<0)goto err;
+        unsigned long long bytes=0;
+        if(ioctl(fd,0x80081272,&bytes)==0&&bytes)
+            printf("userdata %llu MiB\n",bytes/1048576ULL);
         int ok=pread(fd,sb,sizeof sb,1024)==1024&&sb[56]==0x53&&sb[57]==0xef;
         close(fd);
         if(!ok){puts("No plain ext4. Left untouched.");goto done;}
@@ -94,7 +97,13 @@ static void storage_cmd(const char *cmd){
         ssize_t n=fd<0?-1:read(fd,b,sizeof b-1);if(fd>=0)close(fd);
         if(n>0){b[n]=0;puts(b);}else puts("No memo");
     }else{
-        struct statvfs v;if(!fstatvfs(dir,&v))printf("Free %llu MiB • save TEXT / load\n",(unsigned long long)v.f_bavail*v.f_frsize/1048576);
+        struct statvfs v;
+        if(!fstatvfs(dir,&v)){
+            unsigned long long tot=(unsigned long long)v.f_blocks*v.f_frsize/1048576;
+            unsigned long long free=(unsigned long long)v.f_bavail*v.f_frsize/1048576;
+            printf("Total %llu MiB / free %llu MiB / used %llu MiB\n",tot,free,tot>=free?tot-free:0);
+            printf("save TEXT / load\n");
+        }
     }
     close(dir);goto done;
 err:printf("Storage error %s\n",strerror(errno));
