@@ -163,7 +163,7 @@ static void compose(void){
         if(page==DEVICES){device_panel();return;}
         if(page==LAB){
             rect(32,190,656,209,36,CARD);
-            txt(62,256,1,FG,"КактОС  0.9.12");
+            txt(62,256,1,FG,"КактОС  0.9.13");
             txt(62,315,0,CYAN,access("/system/bin/cactos",X_OK)?"Redmi 6A   /   Rescue":"Redmi 6A   /   System");
             txt(62,365,0,MUTED,access("/sys/class/net/wlan0",F_OK)?"wlan0   /   нет интерфейса":"wlan0   /   доступен");
             const char *names[]={"Драйверы","PowerVR","Запуск Wi-Fi","Поиск сетей","Хранилище","Android API","Журнал","Разделы"};
@@ -468,7 +468,7 @@ static unsigned ui_signature(void){
 static void ui(panel *p,int fd,unsigned char *map,struct fb_fix_screeninfo f,struct fb_var_screeninfo v){
     video.fd=fd;video.map=map;video.f=f;video.v=v;
     video.enabled=access("/run/no-pan",F_OK)!=0;
-    addline("CactOS 0.9.12 / ARM64");addline("help  info  health  screen  input  bt");
+    addline("CactOS 0.9.13 / ARM64");addline("help  info  health  screen  input  bt");
     addline("touch  hw  gpu  system  clear  home");
     report("/run/touch","Waiting for mtk-tpd");
     time_t tick=-1;

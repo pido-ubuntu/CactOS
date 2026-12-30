@@ -1,21 +1,72 @@
+static int write_int(const char *path,int n);
 static int number(const char *path,int bad){
     char b[64],*end;
     if(!line(path,b,sizeof b))return bad;
     long v=strtol(b,&end,10);
     return end!=b && v>=-1000000 && v<=1000000?(int)v:bad;
 }
+static long long number_ll(const char *path,long long bad){
+    char b[64],*end;
+    if(!line(path,b,sizeof b))return bad;
+    long long v=strtoll(b,&end,10);
+    return end!=b?v:bad;
+}
+#define PS "/sys/class/power_supply/battery/"
+static int battery_percent(void){
+    int p=number(PS "capacity",-1);
+    if(p>=0&&p<=100)return p;
+    p=number(PS "Battery_Capacity",-1);
+    if(p>=0&&p<=100)return p;
+    p=number(PS "batt_capacity",-1);
+    if(p>=0&&p<=100)return p;
+    long long full=number_ll(PS "charge_full",0);
+    if(full>0){
+        long long now=number_ll(PS "charge_now",-1);
+        if(now<0)now=number_ll(PS "charge_counter",-1);
+        if(now>=0){int q=(int)(now*100/full);if(q>=0&&q<=100)return q;}
+    }
+    long long efull=number_ll(PS "energy_full",0);
+    if(efull>0){
+        long long enow=number_ll(PS "energy_now",-1);
+        if(enow>=0){int q=(int)(enow*100/efull);if(q>=0&&q<=100)return q;}
+    }
+    return -1;
+}
 static void battery(char *cap,char *temp,char *state){
-    int pct=number("/sys/class/power_supply/battery/capacity",-1);
-    int t=number("/sys/class/power_supply/battery/temp",-999);
+    int pct=battery_percent();
+    int t=number(PS "temp",-999);
     strcpy(cap,"--");strcpy(temp,"--");
     if(pct>=0&&pct<=100)snprintf(cap,24,"%d%%",pct);
     if(t>=-400&&t<=1000)snprintf(temp,24,"%s%d.%d C",t<0?"-":"",abs(t)/10,abs(t)%10);
-    if(!line("/sys/class/power_supply/battery/status",state,32))strcpy(state,"--");
+    if(!line(PS "status",state,32))strcpy(state,"--");
+}
+static void power_dump(void){
+    const char *dirs[]={PS,"/sys/class/power_supply/charger","/sys/class/power_supply/usb","/sys/class/power_supply/ac",NULL};
+    for(int i=0;dirs[i];i++){
+        DIR *d=opendir(dirs[i]);if(!d)continue;
+        printf("=== %s ===\n",dirs[i]);
+        struct dirent *e;
+        while((e=readdir(d))){
+            if(e->d_name[0]=='.')continue;
+            char p[400],b[80];snprintf(p,sizeof p,"%s%s",dirs[i],e->d_name);
+            printf("%-24s %s\n",e->d_name,line(p,b,sizeof b)?b:"?");
+        }
+        closedir(d);
+    }
+}
+static int torch_level(void){
+    return number("/sys/class/leds/flashlight/brightness",-1)>0;
+}
+static int torch_set(int on){
+    int mx=number("/sys/class/leds/flashlight/max_brightness",-1);
+    if(mx<=0)mx=255;
+    return write_int("/sys/class/leds/flashlight/brightness",on?mx:0);
 }
 static void health(void){
     char cap[24],temp[24],state[32];battery(cap,temp,state);
     printf("Battery       %s / %s\nBattery temp  %s\n",cap,state,temp);
     showfile("Backlight","/run/light");
+    showfile("Torch","/sys/class/leds/flashlight/brightness");
 }
 #define MOTOR "/sys/class/leds/vibrator/"
 #define TIMED "/sys/class/timed_output/vibrator/enable"

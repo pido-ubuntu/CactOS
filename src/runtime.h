@@ -114,7 +114,7 @@ static int radio_power(int on,int attempts){
     return 0;
 }
 static void android_test(void){
-    if(!standalone||access("/system/bin/androidtest",X_OK)){puts("No 0.9.12 Android test runtime");return;}
+    if(!standalone||access("/system/bin/androidtest",X_OK)){puts("No 0.9.13 Android test runtime");return;}
     signal(SIGCHLD,SIG_DFL);
     pid_t pid=fork();
     if(pid==0){

@@ -28,6 +28,24 @@ static int disk_node(const char *label,const char *nodepath,int writable){
     }
     return 0;
 }
+static void sdcard_info(void){
+    DIR *d=opendir("/sys/class/block");
+    if(!d){puts("No block sysfs");return;}
+    struct dirent *e;int n=0;
+    while((e=readdir(d))){
+        const char *nm=e->d_name;
+        if(strncmp(nm,"mmcblk",6)||nm[6]=='0')continue;
+        char p[256],b[64];
+        snprintf(p,sizeof p,"/sys/class/block/%s/size",nm);
+        long long sec=line(p,b,sizeof b)?strtoll(b,NULL,10):-1;
+        if(sec<0){printf("%-14s ?\n",nm);continue;}
+        printf("%-14s %lld MiB\n",nm,sec/2048);
+        n++;
+    }
+    closedir(d);
+    if(!n)puts("No microSD block device");
+    else showfile("Extract","/sys/class/block/mmcblk1/removable");
+}
 static void storage_cmd(const char *cmd){
     if(!standalone){puts("Storage requires device");return;}
     const char *path="/dev/cact-data";
