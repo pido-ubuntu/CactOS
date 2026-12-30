@@ -107,6 +107,30 @@ static void hardware(void){
         puts(count?"":" --");closedir(d);
     }
 }
+static void sound_info(void){
+    const char *files[]={"/proc/asound/cards","/proc/asound/pcm","/proc/asound/devices"};
+    for(int i=0;i<3;i++){
+        FILE *f=fopen(files[i],"r");
+        if(!f){printf("%s unavailable\n",files[i]);continue;}
+        printf("=== %s ===\n",files[i]);
+        char b[256];int n=0;
+        while(fgets(b,sizeof b,f)&&n<40){fputs(b,stdout);n++;}
+        fclose(f);
+    }
+    DIR *d=opendir("/sys/class/sound");
+    if(d){
+        puts("=== /sys/class/sound ===");
+        struct dirent *e;
+        while((e=readdir(d))){
+            if(e->d_name[0]=='.')continue;
+            char p[300],b[64];
+            snprintf(p,sizeof p,"/sys/class/sound/%s/dev",e->d_name);
+            printf("%-14s %s\n",e->d_name,line(p,b,sizeof b)?b:"?");
+        }
+        closedir(d);
+    }
+    node("/dev/snd");
+}
 static void gpu_info(void){
     showfile("Rendering","/run/renderer");
     const char *names[]={"/sys/module/pvrsrvkm","/sys/class/drm/card0","/sys/class/drm/renderD128","/sys/class/misc/pvrsrvkm","/dev/pvrsrvkm","/dev/dri/renderD128","/sys/kernel/ged","/proc/gpufreq",NULL};

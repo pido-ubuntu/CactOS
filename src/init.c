@@ -30,7 +30,7 @@ static void showfile(const char *label,const char *path){
 static void system_info(void){
     struct utsname u;
     if(!uname(&u))printf("Kernel        %s %s (%s)\n",u.sysname,u.release,u.machine);
-    printf("CactOS        0.9.13 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
+    printf("CactOS        0.9.14 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
     showfile("Online CPUs","/sys/devices/system/cpu/online");
     char uptime[64];
     if(line("/proc/uptime",uptime,sizeof uptime)){
@@ -137,7 +137,7 @@ static void help(void){
     puts("USB: wmtcheck wmtrun wifion wifioff egltest glbench drvlog");
     puts("pvrtest  test DRM + pvr_sync\nhwcheck  verify vendor hashes\nwifiload  USB only, experimental MTK modules");
     puts("drivers  inspect GPU and Wi-Fi, mount vendor read-only\nwifi     wireless status\nscan     scan on wlan0");
-    puts("system  boot source\ngpu     GPU nodes\nhw      device interfaces\nhealth  battery and temperature\npower   battery/charger sysfs dump\ntorch   on/off/toggle flashlight\nsd      microSD block devices\nstorage internal userdata\ntouch   touch diagnostics\ninfo    kernel, CPUs, RAM and uptime\n"
+    puts("system  boot source\ngpu     GPU nodes\nhw      device interfaces\nhealth  battery and temperature\nsound   ALSA cards and PCM devices\npower   battery/charger sysfs dump\ntorch   on/off/toggle flashlight\nsd      microSD block devices\nstorage internal userdata\ntouch   touch diagnostics\ninfo    kernel, CPUs, RAM and uptime\n"
          "bt      local Bluetooth and MediaTek nodes\n"
          "screen  display nodes and framebuffer mode\n"
          "input   kernel input device names\n"
@@ -154,6 +154,7 @@ static int command(char *s){
     else if(!strcmp(s,"bt"))bluetooth();
     else if(!strcmp(s,"input"))input();
     else if(!strcmp(s,"health"))health();
+    else if(!strcmp(s,"sound"))sound_info();
     else if(!strcmp(s,"power"))power_dump();
     else if(!strncmp(s,"torch",5)){
         int on=strstr(s,"off")?-1:strstr(s,"on")?1:!torch_level();
@@ -269,7 +270,7 @@ int main(int argc,char **argv){
         }
     }
     setvbuf(stdout,NULL,_IONBF,0);
-    puts("\033[1;32m   _|_   CactOS 0.9.13   /   cactus\033[0m");
+    puts("\033[1;32m   _|_   CactOS 0.9.14   /   cactus\033[0m");
 #if defined(__arm__) || defined(__aarch64__)
     if(standalone && fork()==0)usb_session();
 #endif
