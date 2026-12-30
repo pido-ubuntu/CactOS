@@ -1,0 +1,22 @@
+{
+  "id": "watch",
+  "title": "Секундомер",
+  "description": "Время с момента старта",
+  "buttons": [
+    [
+      "Старт / пауза",
+      "toggle"
+    ],
+    [
+      "Круг",
+      "lap"
+    ],
+    [
+      "Сброс",
+      "reset"
+    ]
+  ],
+  "mode": "timer",
+  "columns": 1,
+  "color": 2
+}

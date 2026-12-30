@@ -1,0 +1,4 @@
+. ./env
+cd wpa-2.11/wpa_supplicant
+cp ../../wpaconfig .config
+CFLAGS="-Os -fno-strict-aliasing" LDFLAGS="-L$NET/libnl-3.7.0/lib/.libs -static -s -Wl,--gc-sections" make -j5 LIBNL_INC="$NET/libnl-3.7.0/include" wpa_supplicant

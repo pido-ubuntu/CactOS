@@ -1,0 +1,10 @@
+# КактОС .fog (текст для блокнота)
+id: counter
+title: Счётчик
+description: Шаг можно менять в любой момент
+button: -1 | add | -1
+button: +1 | add | 1
+button: -10 | add | -10
+button: +10 | add | 10
+button: Сброс | clear | 0
+button: Удвоить | mul | 2

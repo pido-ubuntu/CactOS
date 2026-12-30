@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${ZIG:-zig}" cc -target aarch64-linux-musl -Os -ffunction-sections -fdata-sections "$@"

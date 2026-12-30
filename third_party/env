@@ -1,0 +1,1 @@
+export NET="$PWD" CC="$PWD/cc" AR="$PWD/ar" RANLIB=true

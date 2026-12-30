@@ -1,0 +1,10 @@
+# КактОС .fog (текст для блокнота)
+id: watch
+title: Секундомер
+description: Время с момента старта
+mode: timer
+columns: 1
+color: 2
+button: Старт / пауза | toggle | 0
+button: Круг | lap | 0
+button: Сброс | reset | 0

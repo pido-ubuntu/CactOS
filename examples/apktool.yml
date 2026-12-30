@@ -1,0 +1,10 @@
+version: 2.4.1
+apkFileName: Demo.apk
+isFrameworkApk: false
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: '16'
+  targetSdkVersion: '28'
+doNotCompress: [arsc]
