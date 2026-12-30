@@ -86,7 +86,7 @@ static void usb_session(void){
         }
         if(dup2(fd,1)<0||dup2(fd,2)<0)_exit(2);
         clearerr(stdout);
-        printf("\nCactOS 0.9.15 / USB / diagnostics + UI recovery\ncactus> ");
+        printf("\nCactOS 0.9.16 / USB / diagnostics + UI recovery\ncactus> ");
         char buf[64];size_t n=0;int lastcr=0;
         for(;;){
             unsigned char c;

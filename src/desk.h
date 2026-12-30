@@ -49,7 +49,7 @@ static void wallpaper(void){
     for(int y=850;y<H;y++)rect(0,y,W,1,0,mixcolor(base,0x08131c,(y-850)*256/(H-850)));
 }
 static void statusbar(void){
-    rect(37,34,14,14,7,connected?GREEN:GOLD);txt(64,51,0,FG,"CactOS  0.9.15");
+    rect(37,34,14,14,7,connected?GREEN:GOLD);txt(64,51,0,FG,"CactOS  0.9.16");
     rect(306,36,108,8,4,MUTED);hit(220,0,280,69,SHADE);
     if(wifi.phase==N_ON)waves(432,50,-55,GREEN);
     txt(583-txt(0,-1,0,FG,cap),51,0,FG,cap);

@@ -106,7 +106,7 @@ def loop(fd,mode,frame):
     send(fd,b'\r'+mode.encode()+b'06\r')
     buf=b''
     while True:
-        need(select.select([fd],[],[],8)[0],'Нет ответа. Нужна 0.9.15 и закрытая console.')
+        need(select.select([fd],[],[],8)[0],'Нет ответа. Нужна 0.9.16 и закрытая console.')
         b=os.read(fd,256);need(b,'USB closed')
         buf=(buf+b)[-1024:]
         m=re.search(rb'C06 ([^\r\n]{1,60})[\r\n]',buf)

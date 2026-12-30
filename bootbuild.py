@@ -1,4 +1,4 @@
-"""CactOS 0.9.15 / build and TWRP updater for cactus."""
+"""CactOS 0.9.16 / build and TWRP updater for cactus."""
 import argparse,subprocess,sys,struct,zlib,gzip,zipfile
 from pathlib import Path
 from cactus_boot import Legacy,need,sha,read_image,resource,verify_pair,check_memory
@@ -6,9 +6,9 @@ ORIGINALS={
     '5763807a477c414731337d5fc4afb8e9531eb21fe7b88a7649448062e6066a25',
     '42c4f4c0d91c94ceeab4a2da27669897ca79f3ea40c0eea743887f6e345fc453',
 }
-SYSTEM_SHA='2662948c9d6e82a8f4e327a52cb7c4cb4e73dc15ba665421462b2c4bb1036bfe'
+SYSTEM_SHA='c878ba53a70283ca8ec28de7a1081a10ab0a8f27ccb2720eaecf0fd9a64247a5'
 CPIO='out/initramfs-arm64.cpio'
-SYS='out/cactos-0.9.15-system.img'
+SYS='out/cactos-0.9.16-system.img'
 OLD=b'skip_initramfs\0'
 NEW=b'cact_initramfs\0'
 def unpack(k):
@@ -39,7 +39,7 @@ def prepare(data,verbose=True):
     if verbose:print('skip_initramfs -> cact_initramfs, offset',hex(pos))
     cmd=a.head[64:576].split(b'\0',1)[0]
     need(not a.head[608:1632].strip(b'\0') and not any(x.startswith((b'androidboot.cactos=',b'cact_initramfs')) for x in a.cmd),'Нестандартная cmdline.')
-    cmd=cmd.rstrip()+b' androidboot.cactos=v0915'
+    cmd=cmd.rstrip()+b' androidboot.cactos=v0916'
     if b'rdinit=/init' not in a.cmd:cmd+=b' rdinit=/init'
     need(len(cmd)<512,'Слишком длинная cmdline.')
     a.head=a.head[:64]+cmd.ljust(512,b'\0')+a.head[576:]
@@ -66,7 +66,7 @@ def check(data,image):
     ref=a.head+b''.join(p+bytes(-len(p)%a.page) for p in a.parts)
     verify_pair(ref,image)
     check_memory(a,b.parts[1],resource(CPIO))
-    print('CactOS 0.9.15, байт',len(image),'SHA256',sha(image))
+    print('CactOS 0.9.16, байт',len(image),'SHA256',sha(image))
 
 if __name__=="__main__":
     data=read_image(sys.argv[1])
