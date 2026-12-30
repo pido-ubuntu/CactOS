@@ -116,6 +116,6 @@ static int gpu_submit(void){
     if(!(shared->fb_want&&shared->fb_ready))return 0;
     gpu_direct_frame=1;
     gpu_frames++;
-    if(!(gpu_frames%300))gpu_status("GLES2");
+    if(!(gpu_frames%30))gpu_status("GLES2");
     return 1;
 }

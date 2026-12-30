@@ -15,6 +15,9 @@
 #include <ctype.h>
 #include <signal.h>
 #include <time.h>
+#include <sys/reboot.h>
+#include <sys/syscall.h>
+#include <linux/reboot.h>
 
 static int standalone;
 static int line(const char *p,char *buf,size_t sz){
@@ -30,7 +33,7 @@ static void showfile(const char *label,const char *path){
 static void system_info(void){
     struct utsname u;
     if(!uname(&u))printf("Kernel        %s %s (%s)\n",u.sysname,u.release,u.machine);
-    printf("CactOS        0.9.17 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
+    printf("CactOS        0.9.18 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
     showfile("Online CPUs","/sys/devices/system/cpu/online");
     char uptime[64];
     if(line("/proc/uptime",uptime,sizeof uptime)){
@@ -138,7 +141,7 @@ static void help(void){
     puts("USB: wmtcheck wmtrun wifion wifioff egltest glbench drvlog");
     puts("pvrtest  test DRM + pvr_sync\nhwcheck  verify vendor hashes\nwifiload  USB only, experimental MTK modules");
     puts("drivers  inspect GPU and Wi-Fi, mount vendor read-only\nwifi     wireless status\nscan     scan on wlan0");
-    puts("system  boot source\ngpu     GPU nodes\nhw      device interfaces\nhealth  battery and temperature\nsound   ALSA cards and PCM devices\npico    GPIO/UART/I2C/SPI/PWM survey\nls [dir] list a directory\npower   battery/charger sysfs dump\ntorch   on/off/toggle flashlight\nsd      microSD block devices\nstorage internal userdata\ntouch   touch diagnostics\ninfo    kernel, CPUs, RAM and uptime\n"
+    puts("system  boot source\ngpu     GPU nodes\nhw      device interfaces\nhealth  battery and temperature\nsound   create /dev/snd and show ALSA devices\npico    GPIO/UART/I2C/SPI/PWM survey\nls [dir] list a directory\ncat FILE show a text file\nbootloader reboot into fastboot\npower   battery/charger sysfs dump\ntorch   on/off/toggle flashlight\nsd      microSD block devices\nstorage internal userdata\ntouch   touch diagnostics\ninfo    kernel, CPUs, RAM and uptime\n"
          "bt      local Bluetooth and MediaTek nodes\n"
          "screen  display nodes and framebuffer mode\n"
          "input   kernel input device names\n"
@@ -161,9 +164,18 @@ static int command(char *s){
     else if(!strncmp(s,"ls ",3))list_dir(s+3);
     else if(!strcmp(s,"power"))power_dump();
     else if(!strncmp(s,"torch",5)){
-        int on=strstr(s,"off")?-1:strstr(s,"on")?1:!torch_level();
+        const char *tail=s+5;
+        while(*tail==' ')tail++;
+        int on=!strcmp(tail,"off")?0:!strcmp(tail,"on")?1:!torch_level();
         if(torch_set(on))puts("Torch unavailable");
         else printf("Torch %s\n",on?"on":"off");
+    }
+    else if(!strcmp(s,"cat")||!strncmp(s,"cat ",4))show_text(s[3]?s+4:"/proc/version");
+    else if(!strcmp(s,"bootloader")){
+        sync();
+        if(syscall(SYS_reboot,LINUX_REBOOT_MAGIC1,LINUX_REBOOT_MAGIC2,LINUX_REBOOT_CMD_RESTART2,"bootloader")<0)
+            perror("reboot bootloader");
+        return 0;
     }
     else if(!strcmp(s,"sd")||!strcmp(s,"sdcard"))sdcard_info();
     else if(!strcmp(s,"hw"))hardware();
@@ -242,7 +254,7 @@ int main(int argc,char **argv){
         /* pstore console may retain this across a warm reboot. */
         if(mknod("/dev/kmsg",S_IFCHR|0600,makedev(1,11))==0||errno==EEXIST){
             int k=open("/dev/kmsg",O_WRONLY|O_CLOEXEC|O_NOFOLLOW);
-            if(k>=0){dprintf(k,"<5>CactOS-0917: PID 1 entered initramfs\n");close(k);}
+            if(k>=0){dprintf(k,"<5>CactOS-0918: PID 1 entered initramfs\n");close(k);}
         }
         /* Do not let an unsupported framebuffer kill PID 1. */
         if(fork()==0){
@@ -274,7 +286,7 @@ int main(int argc,char **argv){
         }
     }
     setvbuf(stdout,NULL,_IONBF,0);
-    puts("\033[1;32m   _|_   CactOS 0.9.17   /   cactus\033[0m");
+    puts("\033[1;32m   _|_   CactOS 0.9.18   /   cactus\033[0m");
 #if defined(__arm__) || defined(__aarch64__)
     if(standalone && fork()==0)usb_session();
 #endif

@@ -107,7 +107,34 @@ static void hardware(void){
         puts(count?"":" --");closedir(d);
     }
 }
+static void show_text(const char *path){
+    FILE *f=fopen(path,"r");
+    if(!f){printf("%s: unavailable\n",path);return;}
+    char b[512];int n=0;
+    while(fgets(b,sizeof b,f)&&n<80){
+        fputs(b,stdout);
+        if(b[0]&&b[strlen(b)-1]!='\n')putchar('\n');
+        n++;
+    }
+    fclose(f);
+}
+static void mksnd(void){
+    mkdir("/dev/snd",0755);
+    DIR *d=opendir("/sys/class/sound");
+    if(!d)return;
+    struct dirent *e;
+    while((e=readdir(d))){
+        if(e->d_name[0]=='.')continue;
+        char p[300],b[64];snprintf(p,sizeof p,"/sys/class/sound/%s/dev",e->d_name);
+        unsigned a,c;
+        if(!line(p,b,sizeof b)||sscanf(b,"%u:%u",&a,&c)!=2||a<1||a>4095||c>255)continue;
+        char node[340];snprintf(node,sizeof node,"/dev/snd/%s",e->d_name);
+        if(mknod(node,S_IFCHR|0660,makedev(a,c))&&errno!=EEXIST){}
+    }
+    closedir(d);
+}
 static void sound_info(void){
+    mksnd();
     const char *files[]={"/proc/asound/cards","/proc/asound/pcm","/proc/asound/devices"};
     for(int i=0;i<3;i++){
         FILE *f=fopen(files[i],"r");
