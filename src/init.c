@@ -30,7 +30,7 @@ static void showfile(const char *label,const char *path){
 static void system_info(void){
     struct utsname u;
     if(!uname(&u))printf("Kernel        %s %s (%s)\n",u.sysname,u.release,u.machine);
-    printf("CactOS        0.9.14 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
+    printf("CactOS        0.9.15 / %s / %zu-bit userspace\n",standalone?"init":"probe",sizeof(void*)*8);
     showfile("Online CPUs","/sys/devices/system/cpu/online");
     char uptime[64];
     if(line("/proc/uptime",uptime,sizeof uptime)){
@@ -238,7 +238,7 @@ int main(int argc,char **argv){
         /* pstore console may retain this across a warm reboot. */
         if(mknod("/dev/kmsg",S_IFCHR|0600,makedev(1,11))==0||errno==EEXIST){
             int k=open("/dev/kmsg",O_WRONLY|O_CLOEXEC|O_NOFOLLOW);
-            if(k>=0){dprintf(k,"<5>CactOS-0912: PID 1 entered initramfs\n");close(k);}
+            if(k>=0){dprintf(k,"<5>CactOS-0915: PID 1 entered initramfs\n");close(k);}
         }
         /* Do not let an unsupported framebuffer kill PID 1. */
         if(fork()==0){
@@ -270,7 +270,7 @@ int main(int argc,char **argv){
         }
     }
     setvbuf(stdout,NULL,_IONBF,0);
-    puts("\033[1;32m   _|_   CactOS 0.9.14   /   cactus\033[0m");
+    puts("\033[1;32m   _|_   CactOS 0.9.15   /   cactus\033[0m");
 #if defined(__arm__) || defined(__aarch64__)
     if(standalone && fork()==0)usb_session();
 #endif

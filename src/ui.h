@@ -142,6 +142,23 @@ static void showterm(void){
 static void row(int y,const char *a,const char *b){
     txt(60,y,0,MUTED,a);txt(657-txt(0,-1,0,FG,b),y,0,FG,b);
 }
+static void storage_line(char *b,size_t n){
+    if(!standalone){snprintf(b,n,"--");return;}
+    if(access("/run/store-on",F_OK)){snprintf(b,n,"выкл");return;}
+    struct statvfs v;
+    if(!statvfs("/store",&v))
+        snprintf(b,n,"%llu МБ своб.",(unsigned long long)v.f_bavail*v.f_frsize/1048576);
+    else snprintf(b,n,"включено");
+}
+static void sd_line(char *b,size_t n){
+    if(!standalone){snprintf(b,n,"--");return;}
+    char p[128],t[64];
+    snprintf(p,sizeof p,"/sys/class/block/mmcblk1/size");
+    if(!line(p,t,sizeof t)){snprintf(b,n,"нет");return;}
+    long long sec=strtoll(t,NULL,10);
+    if(sec>0)snprintf(b,n,"%lld МБ",sec/2048);
+    else snprintf(b,n,"нет");
+}
 static void report(const char *,const char *);
 #include "devices.h"
 #include "internet.h"
@@ -163,7 +180,7 @@ static void compose(void){
         if(page==DEVICES){device_panel();return;}
         if(page==LAB){
             rect(32,190,656,209,36,CARD);
-            txt(62,256,1,FG,"КактОС  0.9.14");
+            txt(62,256,1,FG,"КактОС  0.9.15");
             txt(62,315,0,CYAN,access("/system/bin/cactos",X_OK)?"Redmi 6A   /   Rescue":"Redmi 6A   /   System");
             txt(62,365,0,MUTED,access("/sys/class/net/wlan0",F_OK)?"wlan0   /   нет интерфейса":"wlan0   /   доступен");
             const char *names[]={"Драйверы","PowerVR","Запуск Wi-Fi","Поиск сетей","Хранилище","Android API","Журнал","Разделы"};
@@ -172,9 +189,13 @@ static void compose(void){
             button(28,1190,664,143,RECOVERY,"Перейти в TWRP",GREEN,1);
         }else if(page==STATS){
             struct utsname u;uname(&u);
-            rect(32,200,656,486,30,CARD);
-            row(273,"Ядро",u.release);row(359,"Архитектура",u.machine);
-            row(445,"Доступно ОЗУ",mem);row(531,"Время работы",upt);row(617,"Режим",access("/system/bin/cactos",X_OK)?"Rescue":"System");
+            char st[64],sd[64];
+            storage_line(st,sizeof st);sd_line(sd,sizeof sd);
+            rect(32,200,656,493,30,CARD);
+            row(255,"Ядро",u.release);row(319,"Архитектура",u.machine);
+            row(383,"Доступно ОЗУ",mem);row(447,"Время работы",upt);
+            row(511,"Режим",access("/system/bin/cactos",X_OK)?"Rescue":"System");
+            row(575,"Хранилище",st);row(639,"microSD",sd);
             rect(32,723,656,310,30,CARD);
             row(804,"Аккумулятор",cap);row(889,"Зарядка",state);row(974,"Температура АКБ",temp);
             txt(48,1135,0,MUTED,connected?"mtk-tpd  /  подключён":"Ожидание mtk-tpd");
@@ -468,7 +489,7 @@ static unsigned ui_signature(void){
 static void ui(panel *p,int fd,unsigned char *map,struct fb_fix_screeninfo f,struct fb_var_screeninfo v){
     video.fd=fd;video.map=map;video.f=f;video.v=v;
     video.enabled=access("/run/no-pan",F_OK)!=0;
-    addline("CactOS 0.9.14 / ARM64");addline("help  info  health  screen  input  bt");
+    addline("CactOS 0.9.15 / ARM64");addline("help  info  health  screen  input  bt");
     addline("touch  hw  gpu  system  clear  home");
     report("/run/touch","Waiting for mtk-tpd");
     time_t tick=-1;
