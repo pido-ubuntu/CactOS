@@ -15,8 +15,8 @@ chmod 755 "$root/bin" "$root/lib64" "$root/bin/"*
 chmod 644 "$root/lib64/"*
 cp out/cactus-arm64 "$root/bin/cactos"
 chmod 755 "$root" "$root/bin/cactos"
-echo 'CactOS 0.9.16 cactus ARM64' > "$root/etc/release"
-img=out/cactos-0.9.16-system.img
+echo 'CactOS 0.9.17 cactus ARM64' > "$root/etc/release"
+img=out/cactos-0.9.17-system.img
 rm -f "$img"
 mke2fs -q -t ext4 -b 4096 -I 256 -O none,filetype,extent,sparse_super,large_file -L CACTOS06 -U 63616374-7573-4606-8877-001006000001 -E lazy_itable_init=0 -d "$root" "$img" 4096
 e2fsck -fn "$img"

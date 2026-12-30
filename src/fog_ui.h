@@ -39,6 +39,7 @@ static void fogview(void){
             button(28,y,664,84,600+i,apps[i].title,CARD,txt(0,-1,1,FG,apps[i].title)>540?0:1);
             rect(58,y+32,20,20,10,palette[apps[i].color]);
         }
+        button(28,1255,664,84,FILEOPEN,"Файлы",CARD,1);
         txt(34,1375,0,MUTED,"Установка по USB до перезагрузки");return;
     }
     unsigned a=palette[fogapp.color];char buf[104];

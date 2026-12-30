@@ -51,9 +51,9 @@ static int txt(int x,int y,int face,unsigned color,const char *s){
 static void center(int x,int y,int f,unsigned color,const char *s){
     txt(x-txt(0,-1,f,color,s)/2,y,f,color,s);
 }
-enum {HOME=0,TERM,STATS,TEST,POWER,CONFIRM,DEVICES,SHADE,WEB,APK,LAB,APPS,FOGAPP,INTERNET};
+enum {HOME=0,TERM,STATS,TEST,POWER,CONFIRM,DEVICES,SHADE,WEB,APK,LAB,APPS,FOGAPP,INTERNET,FILES};
 static int under;
-enum {GO=256,DEL,CANCEL,SPACE,UP,DOWN,BRIGHT,RESTART,OFF,YES,RECALL,THEME,HAPTIC,VIBTEST,ERASE_NOTES,CLOSE_SHADE,LINK_TAP,LINK_UP,LINK_DOWN,LINK_BACK,RECOVERY};
+enum {GO=256,DEL,CANCEL,SPACE,UP,DOWN,BRIGHT,RESTART,OFF,YES,RECALL,THEME,HAPTIC,VIBTEST,ERASE_NOTES,CLOSE_SHADE,LINK_TAP,LINK_UP,LINK_DOWN,LINK_BACK,RECOVERY,FILEOPEN,FILEUP};
 typedef struct {int x,y,w,h,key;} Hit;
 static Hit hits[80];
 static int nh,page,pending,dirty=1,tx=-1,ty=-1,taps,connected,kpad,held=-1;
@@ -165,22 +165,24 @@ static void report(const char *,const char *);
 #include "desk.h"
 #include "remote.h"
 #include "fog_ui.h"
+#include "files_ui.h"
 static void compose(void){
     nh=0;
     if(page==HOME){desktop();return;}
     if(page==SHADE){quick();return;}
     rect(0,0,W,H,0,BG);statusbar();
     {
-        const char *title[]={"","Терминал","Система","Сенсор","Питание","Подтвердить","Модули","","Браузер USB","APK USB","Диагностика","Приложения","КактОС","Интернет"};
+        const char *title[]={"","Терминал","Система","Сенсор","Питание","Подтвердить","Модули","","Браузер USB","APK USB","Диагностика","Приложения","КактОС","Интернет","Файлы"};
         txt(32,133,2,FG,title[page]);button(537,75,158,76,HOME,"Домой",KEY,0);
         if(page==INTERNET){internet();return;}
+        if(page==FILES){fileview();return;}
         if(page==APPS||page==FOGAPP){fogview();return;}
         if(page==WEB||page==APK){remote_view();return;}
         if(page==TERM){showterm();return;}
         if(page==DEVICES){device_panel();return;}
         if(page==LAB){
             rect(32,190,656,209,36,CARD);
-            txt(62,256,1,FG,"КактОС  0.9.16");
+            txt(62,256,1,FG,"КактОС  0.9.17");
             txt(62,315,0,CYAN,access("/system/bin/cactos",X_OK)?"Redmi 6A   /   Rescue":"Redmi 6A   /   System");
             txt(62,365,0,MUTED,access("/sys/class/net/wlan0",F_OK)?"wlan0   /   нет интерфейса":"wlan0   /   доступен");
             const char *names[]={"Драйверы","PowerVR","Запуск Wi-Fi","Поиск сетей","Хранилище","Android API","Журнал","Разделы"};
@@ -278,9 +280,11 @@ static void refresh(void){
     }
 }
 static void action(int k,int x){
-    if(k>=600){fogpress(k);dirty=1;return;}
+    if(k>=600){if(page==FILES)filepress(k);else fogpress(k);dirty=1;return;}
     dirty=1;
     if(k<0)return;
+    if(k==FILEOPEN){strcpy(fdir,"/");fload();page=FILES;return;}
+    if(page==FILES&&k!=HOME&&k!=SHADE){file_action(k);return;}
     if(k==I_GPU){
         auto_tried=1;
         if(renderer>0)gpu_close(0);else if(!gpu_open())gpu_close(1);
@@ -489,7 +493,7 @@ static unsigned ui_signature(void){
 static void ui(panel *p,int fd,unsigned char *map,struct fb_fix_screeninfo f,struct fb_var_screeninfo v){
     video.fd=fd;video.map=map;video.f=f;video.v=v;
     video.enabled=access("/run/no-pan",F_OK)!=0;
-    addline("CactOS 0.9.16 / ARM64");addline("help  info  health  screen  input  bt");
+    addline("CactOS 0.9.17 / ARM64");addline("help  info  health  screen  input  bt");
     addline("touch  hw  gpu  system  clear  home");
     report("/run/touch","Waiting for mtk-tpd");
     time_t tick=-1;

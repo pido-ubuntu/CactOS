@@ -92,5 +92,11 @@ int main(void){
     v.yoffset=0;v.xoffset=17;assert(!window(&p,&video.f,&v)&&before==p.ptr);
     puts("PASS: three windows, invalid Y and X offsets");
     for(int j=0;j<11;j++){page=j;render();assert(nh<80);}
+    strcpy(fdir,"/");fload();page=FILES;render();assert(nh<80);
+    char cwd[256];assert(getcwd(cwd,sizeof cwd));
+    snprintf(fdir,sizeof fdir,"%s/apps",cwd);fload();assert(fnents>=3);render();
+    tap(360,215+40);assert(strstr(fdir,"/apps")!=NULL);
+    fup();assert(!strcmp(fdir,cwd));render();
+    puts("PASS: file browser page");
     puts("PASS: MT-A, MT-B, edit, cancel, power, chord, stride, eleven views + shade gestures + device controls");
 }

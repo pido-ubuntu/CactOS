@@ -32,7 +32,7 @@ static void remote_view(void){
         center(360,332,1,GREEN,"Подключение по USB");
         center(360,445,0,FG,page==WEB?"Chromium работает на ПК":"Android работает в эмуляторе ПК");
         center(360,536,0,MUTED,"Закрой консоль и запусти на ПК");
-        center(360,614,3,CYAN,"python3 CactOS-0.9.16.zip");
+        center(360,614,3,CYAN,"python3 CactOS-0.9.17.zip");
         center(360,666,3,CYAN,page==WEB?"web https://example.org":"apk app.apk NameOfAVD");
     }
 }

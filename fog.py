@@ -69,7 +69,7 @@ def load(b):
     return parse_text(b)
 def install(b):
     from link import candidate,send
-    devs=list(candidate());need(len(devs)==1,'Подключи КактОС 0.9.16 и закрой консоль.')
+    devs=list(candidate());need(len(devs)==1,'Подключи КактОС 0.9.17 и закрой консоль.')
     fd=os.open(devs[0],os.O_RDWR|os.O_NOCTTY|os.O_NONBLOCK|os.O_NOFOLLOW)
     def wait(word):
         buf=b'';end=time.monotonic()+6
@@ -79,7 +79,7 @@ def install(b):
             buf+=r
             if word in buf:return
             if b'FOG ERROR' in buf:raise ValueError('Телефон отклонил пакет. Проверь формат и лимит 12 приложений.')
-        raise ValueError('Нет ответа КактОС 0.9.16')
+        raise ValueError('Нет ответа КактОС 0.9.17')
     try:
         saved=termios.tcgetattr(fd)
         try:
