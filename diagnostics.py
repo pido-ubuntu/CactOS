@@ -56,7 +56,7 @@ def collect(fd,out):
         except (termios.error,OSError):pass
 
 def libs(out):
-    img=Path('cactos-fb0918/system.img')
+    img=Path('cactos-fb0919/system.img')
     debug=shutil.which('debugfs',path=os.environ.get('PATH','')+':/usr/sbin:/sbin')
     if not img.is_file() or not debug or os.geteuid()==0:return
     out.write('\n--- local system.img (may differ from phone) ---\n')

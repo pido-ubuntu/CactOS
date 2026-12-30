@@ -64,3 +64,23 @@ static void list_dir(const char *path){
     closedir(d);
     if(!n)puts("(empty)");
 }
+static void find_dir(const char *path,const char *pat,int depth,int *count){
+    if(depth>6||*count>=40)return;
+    DIR *d=opendir(path);
+    if(!d)return;
+    struct dirent *e;
+    while((e=readdir(d))&&*count<40){
+        const char *n=e->d_name;
+        if(!strcmp(n,".")||!strcmp(n,".."))continue;
+        char p[512];
+        if(strlen(path)+strlen(n)+2>=sizeof p)continue;
+        snprintf(p,sizeof p,"%s%s%s",path,strcmp(path,"/")?"/":"",n);
+        struct stat st;
+        if(lstat(p,&st))continue;
+        if(S_ISDIR(st.st_mode)){
+            if(strstr(n,pat)){printf("%s/\n",p);(*count)++;}
+            find_dir(p,pat,depth+1,count);
+        }else if(strstr(n,pat)){printf("%s\n",p);(*count)++;}
+    }
+    closedir(d);
+}

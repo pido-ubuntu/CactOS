@@ -5,10 +5,10 @@ from cactus_boot import need,sha,resource
 OLD='beaed6018e8b5a2706002d604002538972b4e4f596cab8dd31a858c7edca01fe'
 def prepare():
     os.environ['PATH']+=':/usr/sbin:/sbin'
-    boot=resource('out/boot.img');system=resource('out/cactos-0.9.18-system.img')
-    need(sha(boot)=='00d66adc090be94a3ddc6637fd1581a48131d13d0b051537370c891af86c39c7' and sha(system)=='768d11e4ef3fc16f6de532e3eae87f3a408e12dbe2aa7a0cb638916e0596f302','Повреждены образы')
-    dest=Path.cwd()/'cactos-fb0918'
-    need(not dest.exists(),'Папка cactos-fb0918 уже есть. Сохрани её перед новой сборкой.')
+    boot=resource('out/boot.img');system=resource('out/cactos-0.9.19-system.img')
+    need(sha(boot)=='0eb96d3c4252f2eaf54a683372d5542719ac2defdb2e7257393a90892958f2b9' and sha(system)=='aed2aa156ac095335e2a997b562ed878cdeb03ce8a040fe6d770cd2bc8595b75','Повреждены образы')
+    dest=Path.cwd()/'cactos-fb0919'
+    need(not dest.exists(),'Папка cactos-fb0919 уже есть. Сохрани её перед новой сборкой.')
     with tempfile.TemporaryDirectory(dir='.') as tmp:
         td=Path(tmp).resolve()
         (td/'boot.img').write_bytes(boot)

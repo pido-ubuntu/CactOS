@@ -1,13 +1,13 @@
-# Приложения КактОС 0.9.18
+# Приложения КактОС 0.9.19
 
 На рабочем столе нажми «Приложения». В комплекте целочисленный калькулятор, счётчик и секундомер. При выходе из приложения его состояние сбрасывается. Лимит каталога составляет 12 пакетов вместе со встроенными.
 
 ## Первая установка
 
-На Ubuntu извлеки файлы из examples рядом с CactOS-0.9.18.zip. Загрузись в КактОС 0.9.18, подключи USB и закрой console и другие сеансы. На ПК из этой папки выполни одну из команд.
+На Ubuntu извлеки файлы из examples рядом с CactOS-0.9.19.zip. Загрузись в КактОС 0.9.19, подключи USB и закрой console и другие сеансы. На ПК из этой папки выполни одну из команд.
 
-    python3 CactOS-0.9.18.zip install Demo.fog
-    python3 CactOS-0.9.18.zip apk-import Demo.apk
+    python3 CactOS-0.9.19.zip install Demo.fog
+    python3 CactOS-0.9.19.zip apk-import Demo.apk
 
 Обе команды дают одно приложение MainActivity. Открой его и нажми кнопку дважды. Появится 2. Кабель можно отключить. Установка в /run действует до перезагрузки. Повтор id заменяет пакет в RAM. Используй доверенный ПК.
 
@@ -15,8 +15,8 @@
 
 Отредактируй counter.json, измени id на mycounter, title и шаги, затем выполни
 
-    python3 CactOS-0.9.18.zip pack counter.json mycounter.fog
-    python3 CactOS-0.9.18.zip install mycounter.fog
+    python3 CactOS-0.9.19.zip pack counter.json mycounter.fog
+    python3 CactOS-0.9.19.zip install mycounter.fog
 
 
 ## Формат FOG1
@@ -31,18 +31,18 @@
 
 ## APK
 
-    python3 CactOS-0.9.18.zip apk-import Demo.apk output.fog
+    python3 CactOS-0.9.19.zip apk-import Demo.apk output.fog
 
 Локальный импорт экспериментальный. На ПК статически разбирается classes.dex. Поддерживается только шаблон одной Activity с конструктором и onCreate, где создаётся TextView или Button со строковым литералом. Для клика поддерживается один вариант onClick с целочисленным полем, прибавлением константы и выводом числа. Точный образец в MainActivity.smali. Вид экрана меняется под КактОС. Demo.apk является неподписанным примером для импорта. Проверка подписи Android и исполнение Dalvik отсутствуют. Манифест и ресурсы не интерпретируются. Нет поддержки AndroidX, WebView, сервисов, JNI и произвольной логики. Даже простые APK от обычного компилятора часто отличаются от шаблона. Для остальных доверенных APK смотри «APK USB» в README.md.
 
-## Текстовые пакеты 0.9.18
+## Текстовые пакеты 0.9.19
 
 Примеры в system/apps. Формат UTF-8. Установщик преобразует текст в FOG1
 для передачи на телефон. Для проверки без прошивки используй install.
 Встроенные пакеты в system загружаются напрямую при открытии списка.
 
-    python3 CactOS-0.9.18.zip txt examples/counter.json test.fog
-    python3 CactOS-0.9.18.zip install test.fog
-    python3 CactOS-0.9.18.zip container examples/Demo.apk demo-dir
+    python3 CactOS-0.9.19.zip txt examples/counter.json test.fog
+    python3 CactOS-0.9.19.zip install test.fog
+    python3 CactOS-0.9.19.zip container examples/Demo.apk demo-dir
 
 Папка с APK содержит APK и текстовый app.fog для поддерживаемого экрана.
